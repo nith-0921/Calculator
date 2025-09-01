@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Warm Calculator</title>
+  <style>
+    /* General styles */
+    body {
+      background-color: #f7e6d7; /* Warm cream background */
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .calculator {
+      background-color: #c96e1e; /* Warm brown-orange */
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 15px rgba(201, 110, 30, 0.4);
+      width: 320px;
+    }
+
+    /* Screen display */
+    .display {
+      background-color: #f3c969; /* soft warm yellow */
+      border-radius: 10px;
+      height: 60px;
+      font-size: 2rem;
+      text-align: right;
+      padding: 10px 20px;
+      margin-bottom: 20px;
+      color: #5a2e00;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+      user-select: none;
+    }
+
+    /* Button grid */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-gap: 15px;
+    }
+
+    /* Button style */
+    button {
+      background-color: #e57f27; /* warm orange */
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 5px 0 #b05a0f;
+      color: white;
+      font-size: 1.5rem;
+      padding: 18px 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    button:active {
+      box-shadow: none;
+      transform: translateY(4px);
+    }
+
+    /* Special buttons */
+    .operator {
+      background-color: #d95d00; /* deeper warm orange */
+      box-shadow: 0 5px 0 #a44400;
+    }
+
+    .clear {
+      background-color: #a04000; /* rich brown-orange */
+      box-shadow: 0 5px 0 #6b2800;
+    }
+
+    /* Equals button spans two columns */
+    .equals {
+      grid-column: span 2;
+      background-color: #f07c1f;
+      box-shadow: 0 5px 0 #a85b07;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div id="display" class="display">0</div>
+    <div class="buttons">
+      <button class="clear" id="clear">C</button>
+      <button class="operator" data-value="/">÷</button>
+      <button class="operator" data-value="*">×</button>
+      <button class="operator" data-value="-">−</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="operator" data-value="+">+</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="equals" id="equals">=</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      
+      <button data-value="0" style="grid-column: span 2;">0</button>
+      <button data-value=".">.</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('button');
+    let currentInput = '';
+    let resultDisplayed = false;
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const value = button.getAttribute('data-value');
+
+        if (button.id === 'clear') {
+          currentInput = '';
+          display.textContent = '0';
+          resultDisplayed = false;
+          return;
+        }
+
+        if (button.id === 'equals') {
+          try {
+            // Evaluate the expression safely
+            let expression = currentInput.replace(/÷/g, '/').replace(/×/g, '*');
+            let result = eval(expression);
+            if (result === undefined) return;
+            display.textContent = result;
+            currentInput = result.toString();
+            resultDisplayed = true;
+          } catch (e) {
+            display.textContent = 'Error';
+            currentInput = '';
+            resultDisplayed = false;
+          }
+          return;
+        }
+
+        // If result is displayed and user presses a number, reset input
+        if (resultDisplayed) {
+          if (/[0-9.]/.test(value)) {
+            currentInput = value;
+            display.textContent = currentInput;
+          } else {
+            currentInput += value;
+            display.textContent = currentInput;
+          }
+          resultDisplayed = false;
+          return;
+        }
+
+        // Prevent multiple operators in a row
+        if (['+', '-', '*', '/'].includes(value)) {
+          if (currentInput === '' && value !== '-') return; // Can't start with +, *, /
+          if (/[+\-*/]$/.test(currentInput)) {
+            currentInput = currentInput.slice(0, -1) + value;
+          } else {
+            currentInput += value;
+          }
+          display.textContent = currentInput;
+          return;
+        }
+
+        // Normal number or dot input
+        currentInput += value;
+        display.textContent = currentInput;
+      });
+    });
+  </script>
+</body>
+</html>
